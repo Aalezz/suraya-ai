@@ -1,0 +1,11 @@
+name = "surayai-chat"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+MODEL = "claude-haiku-5-5"
+ALLOWED_ORIGINS = "https://surayai.com,https://www.surayai.com,https://aalezz.github.io"
+
+# The AI key is a secret. Add it with:
+#   npx wrangler secret put ANTHROPIC_API_KEY
+# Never write the key in this file.
