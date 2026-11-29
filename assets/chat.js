@@ -363,7 +363,8 @@
       bookTime: "تشرفنا يا {n} 🌟 أي يوم ووقت يناسبك؟",
       bookDone: "تمام يا {n}! جهزت لك طلب الحجز لموعد {w}. اضغط الزر وتوصل رسالتك للفريق، وبيأكدون معك الموعد 👍",
       bookMsg: "السلام عليكم، معك {n}. حاب أحجز استشارة مع الفريق، والوقت المناسب لي: {w}. شكرًا لكم!",
-      quoteNeed: "وش الخدمة أو المشروع اللي تبغى له عرض سعر؟ (مثلًا: موقع لمتجري، شات بوت واتساب…)",
+      quoteNeed: "على أي خدمة أو باقة تبغى عرض السعر؟ اختر من هنا، أو اكتبها بنفسك:",
+      quoteOther: "أكيد، اكتب لي وش تحتاج بالضبط (مثلًا: تطبيق حجز لصالون، أو متجر عطور مع شات بوت):",
       quoteName: ["واضح 👌 وش اسمك عشان أكتب الطلب باسمك؟", "تمام! وش اسمك الكريم؟"],
       quoteDone: "جاهز يا {n}! كتبت لك الطلب، أرسله للفريق ويرجعون لك بعرض سعر واضح.",
       quoteMsg: "السلام عليكم، معك {n}. أبغى عرض سعر لـ: {x}.",
@@ -380,7 +381,8 @@
       bookTime: "Nice to meet you, {n}! 🌟 What day and time suit you?",
       bookDone: "All set, {n}! I've prepared your booking request for {w}. Tap the button to send it to the team, and they'll confirm with you 👍",
       bookMsg: "Hello, this is {n}. I'd like to book a consultation with the team. A good time for me: {w}. Thank you!",
-      quoteNeed: "What service or project would you like a quote for? (e.g. a website for my store, a WhatsApp chatbot…)",
+      quoteNeed: "Which service or package would you like a quote for? Pick one, or type it:",
+      quoteOther: "Sure, tell me exactly what you need (e.g. a booking app for a salon, or a perfume store with a chatbot):",
       quoteName: ["Got it 👌 What's your name so I can put it on the request?", "Great! What's your name?"],
       quoteDone: "Ready, {n}! I've written your request. Send it to the team and they'll get back to you with a clear quote.",
       quoteMsg: "Hello, this is {n}. I'd like a quote for: {x}.",
@@ -405,6 +407,20 @@
       .replace(/[؟?!.\s]+$/g, "").trim() || t.trim();
   }
 
+  var QUOTE_OPTS = {
+    ar: [["باقة STARTER", "باقة STARTER (المتاجر والمطاعم)"], ["باقة BUSINESS", "باقة BUSINESS (الشركات الصغيرة)"], ["باقة CLINIC", "باقة CLINIC (العيادات والمراكز)"],
+      ["موقع أو متجر", "موقع إلكتروني / متجر إلكتروني"], ["سيرة ذاتية", "خدمة السيرة الذاتية الذكية"], ["موقع مناسبة", "موقع مناسبة ودعوة"],
+      ["إعلانات ومحتوى", "استوديو المحتوى (إعلانات وفيديو وكتابة)"], ["شات بوت وأتمتة", "مساعد ذكي (شات بوت) وأتمتة الأعمال"], ["شي ثاني", ""]],
+    en: [["STARTER package", "the STARTER package (shops & restaurants)"], ["BUSINESS package", "the BUSINESS package (small companies)"], ["CLINIC package", "the CLINIC package (clinics & medical centres)"],
+      ["Website or store", "a website / online store"], ["Smart CV", "the Smart CV service"], ["Event site", "an event & invitation site"],
+      ["Ads & content", "the creative studio (ads, video, copy)"], ["Chatbot & automation", "an AI chatbot and business automation"], ["Something else", ""]]
+  };
+  function quoteOpt(text, L) {
+    var t = text.trim().toLowerCase(), list = QUOTE_OPTS[L] || QUOTE_OPTS.ar;
+    for (var i = 0; i < list.length; i++) if (list[i][0].toLowerCase() === t) return list[i];
+    return null;
+  }
+
   function startFlow(type, text, L, intro) {
     var f = { type: type, L: L, name: findName(text, false), when: findTime(text), x: "" };
     if (type === "quote" && !GENERIC.test(text) && text.length > 14) f.x = cleanNeed(text);
@@ -422,7 +438,7 @@
       else if (!f.when) { out.push({ k: "bot", text: fill(t.bookTime, f) }); f.step = "time"; }
       else return finish(f);
     } else if (f.type === "quote") {
-      if (!f.x) { out.push({ k: "bot", text: t.quoteNeed }); f.step = "x"; }
+      if (!f.x) { out.push({ k: "bot", text: f.other ? t.quoteOther : t.quoteNeed }); if (!f.other) out.push({ k: "chips", options: QUOTE_OPTS[f.L].map(function (o) { return o[0]; }) }); f.step = "x"; }
       else if (!f.name) { out.push({ k: "bot", text: pick(t.quoteName) }); f.step = "name"; }
       else return finish(f);
     } else {
@@ -446,6 +462,11 @@
   function handleFlow(text) {
     var f = state.flow, t = FT[f.L];
     if (/^\s*(الغاء|إلغاء|الغي|ألغي|cancel|stop|never ?mind)\s*$/i.test(text)) { state.flow = null; return [{ k: "bot", text: t.cancel }]; }
+    if (f.step === "x" && f.type === "quote") {
+      var qo = quoteOpt(text, f.L);
+      if (qo && !qo[1]) { f.other = true; return nextStep(f); }
+      if (qo) { f.x = qo[1]; return nextStep(f); }
+    }
     if (f.step === "x") { f.x = cleanNeed(text).slice(0, 300); if (!f.name) f.name = findName(text, false); if (!f.when) f.when = findTime(text); return nextStep(f); }
     if (f.step === "name") {
       var n = findName(text, true);
