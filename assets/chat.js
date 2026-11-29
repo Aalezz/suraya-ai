@@ -69,7 +69,8 @@
     ".sx-head small:before{content:'';width:8px;height:8px;border-radius:50%;background:#3DDC84}" +
     ".sx-head .sx-sp{flex:1}.sx-ibtn{width:40px;height:40px;border-radius:12px;border:1px solid var(--sx-line);background:transparent;color:var(--sx-mute);cursor:pointer;display:flex;align-items:center;justify-content:center}" +
     ".sx-ibtn:hover{color:var(--sx-ink);border-color:#3A3F4B}" +
-    ".sx-log{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth;overscroll-behavior:contain}" +
+    ".sx-log::-webkit-scrollbar{width:8px}.sx-log::-webkit-scrollbar-track{background:transparent}.sx-log::-webkit-scrollbar-thumb{background:#2E333D;border-radius:8px}" +
+    ".sx-log{scrollbar-width:thin;scrollbar-color:#2E333D transparent;flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth;overscroll-behavior:contain}" +
     ".sx-msg{max-width:86%;padding:10px 14px;border-radius:16px;font-size:15px;line-height:1.6;white-space:pre-wrap;word-wrap:break-word;animation:sxUp .3s ease both}" +
     ".sx-bot{align-self:flex-start;background:var(--sx-card);border:1px solid var(--sx-line);border-start-start-radius:4px}" +
     ".sx-me{align-self:flex-end;background:var(--sx-acc);color:#1A0C06;font-weight:500;border-start-end-radius:4px}" +
@@ -182,11 +183,11 @@
     if (!log) return;
     var node;
     if (it.k === "bot" || it.k === "me") {
-      node = el("div", "sx-msg " + (it.k === "bot" ? "sx-bot" : "sx-me"), md(it.text));
+      node = el("div", "sx-msg " + (it.k === "bot" ? "sx-bot" : "sx-me"), md(it.text)); node.dir = "auto";
     } else if (it.k === "chips") {
       node = el("div", "sx-chips");
       it.options.forEach(function (o) {
-        var b = el("button", "sx-chip"); b.type = "button"; b.textContent = o;
+        var b = el("button", "sx-chip"); b.type = "button"; b.textContent = o; b.dir = "auto";
         b.onclick = function () { node.remove(); state.items = state.items.filter(function (x) { return x !== it; }); save(); send(o); };
         node.appendChild(b);
       });
@@ -229,24 +230,120 @@
   function wa(purpose, message) { return { k: "wa", purpose: purpose, message: message, url: "https://wa.me/" + WA + "?text=" + encodeURIComponent(message) }; }
 
   /* ---------- guided answers (no server, or server down) ---------- */
+  var KB = [
+    { id: "thanks", re: /شكر|يعطيك العافي|مشكور|تسلم|thank|thx|appreciate/i,
+      ar: "العفو، هذا واجبنا! إذا احتجت أي شي أنا موجود.", en: "You're welcome! I'm here if you need anything else." },
+    { id: "bye", re: /مع السلامة|باي|bye|see you|goodbye/i,
+      ar: "في أمان الله! نتشرف بخدمتك في أي وقت.", en: "Take care! We're here whenever you need us." },
+    { id: "price", re: /سعر|اسعار|أسعار|تكلف|بكم|كم يكلف|كم السعر|price|pricing|cost|how much|quote|عرض سعر/i,
+      ar: "الأسعار تعتمد على حجم مشروعك وتفاصيله، عشان كذا نرسل لك عرض سعر واضح ومكتوب قبل البدء.\nاكتب لنا وش تحتاج على واتساب ونرد عليك بسرعة:", en: "Prices depend on your project's size and details, so we send you a clear written quote before starting.\nTell us what you need on WhatsApp and we'll reply quickly:",
+      wa: ["quote", "السلام عليكم، أبغى عرض سعر لـ: ", "Hello, I'd like a quote for: "] },
+    { id: "book", re: /حجز|احجز|أحجز|استشار|موعد|اجتماع|مكالمة|book|consult|meeting|appointment|schedule a call/i,
+      ar: "أكيد! نحجز لك **استشارة مجانية قصيرة** مع الفريق. اكتب اسمك والوقت المناسب لك في الرسالة:", en: "Sure! Let's book a **short free consultation** with the team. Add your name and a good time in the message:",
+      wa: ["booking", "السلام عليكم، أبغى أحجز استشارة.\nاسمي: \nالوقت المناسب: ", "Hello, I'd like to book a consultation.\nMy name: \nPreferred time: "] },
+    { id: "who", re: /مين انتم|من انتم|من أنتم|وش سريا|ما هي سريا|عن الشركة|عنكم|who are you|about you|about surayai|what is surayai|your company/i,
+      ar: "**سُريا (SURAYAI)** استوديو ذكاء اصطناعي يحوّل الأفكار إلى مواقع ومحتوى وأنظمة ذكية، بالعربي والإنجليزي، للأفراد والشركات والمدارس والجامعات.\nشعارنا: فكرتك اليوم، منتجك بكرة.", en: "**SURAYAI** is an AI studio that turns ideas into websites, content and intelligent systems, in Arabic and English, for individuals, businesses, schools and universities.\nOur motto: your idea today, your product tomorrow.", chips: true },
+    { id: "services", re: /خدم|وش تسو|ايش تسو|إيش تسو|وش تقدم|تقدمون|services|what do you (offer|do)|offer/i,
+      ar: "نبني لك أي شي رقمي بالذكاء الاصطناعي:\n- مواقع شخصية وسير ذاتية ومواقع مناسبات\n- استوديو محتوى: إعلانات وفيديو وكتابة وترجمة\n- مساعدين أذكياء وشات بوت على الواتساب\n- تحليل البيانات والمستندات\n- أتمتة الأعمال المتكررة", en: "We build anything digital with AI:\n- Personal websites, CVs and event sites\n- Creative studio: ads, video, copy and translation\n- AI assistants and WhatsApp chatbots\n- Data and document analysis\n- Business automation",
+      services: ["portfolio", "chat", "automation"], chips: ["help", "quote"] },
+    { id: "portfolio", re: /بورتفوليو|بورتفلي|معرض اعمال|معرض أعمال|موقع شخصي|portfolio|personal (web)?site/i,
+      ar: "موقع معرض الأعمال يعرض شغلك باحتراف: حتى 5 صفحات، معرض مشاريع، نموذج تواصل وزر واتساب، ودومين باسمك. **يجهز خلال 5–7 أيام.**", en: "A portfolio website shows your work professionally: up to 5 pages, a project gallery, contact form and WhatsApp button, and your own domain. **Ready in 5–7 days.**", services: ["portfolio"] },
+    { id: "cv", re: /سيرة|سي في|cv|resume|résumé/i,
+      ar: "السيرة الذاتية الذكية: صفحة أونلاين برابط خاص فيك + ملف PDF جاهز للتقديم، بصياغة محسّنة بالذكاء الاصطناعي، بالعربي والإنجليزي. **تجهز خلال 2–3 أيام.**", en: "Smart CV: an online page with your own link plus a print-ready PDF, wording polished with AI, in Arabic and English. **Ready in 2–3 days.**", services: ["cv"] },
+    { id: "event", re: /زواج|عرس|زفاف|ملكة|خطوب|مناسب|تخرج|دعوة|wedding|event|invit|graduat|engagement/i,
+      ar: "موقع المناسبة يغنيك عن كروت الورق: دعوة متحركة مع عدّاد، تأكيد حضور وقائمة ضيوف، موقع المكان، ومعرض صور بعد المناسبة. **يجهز خلال 3–5 أيام.**", en: "An event site replaces paper cards: animated invitation with countdown, RSVP and guest list, venue map, and a photo gallery after the event. **Ready in 3–5 days.**", services: ["event"] },
+    { id: "creative", re: /اعلان|إعلان|فيديو|ريلز|تصميم|محتوى|سوشيال|بوست|منشور|ترجم|ad\b|ads|video|reel|design|content|social media|post|translat|copywrit/i,
+      ar: "استوديو المحتوى يجهز لك: تصاميم إعلانات للسوشيال، صور وفيديوهات بالذكاء الاصطناعي، كتابة محتوى تسويقي، وترجمة عربي–إنجليزي. **من 1–3 أيام.**", en: "Our creative studio makes social media ad designs, AI images and videos, marketing copy, and Arabic–English translation. **Ready in 1–3 days.**", services: ["creative"] },
+    { id: "chatbot", re: /شات|بوت|روبوت محادثة|مساعد ذكي|رد آلي|رد الي|واتساب|خدمة العملاء|chatbot|chat bot|whatsapp|customer service|assistant/i,
+      ar: "نبني لك مساعد ذكي يرد على عملائك 24 ساعة: على موقعك أو على الواتساب، يجاوب من معلومات شركتك، يستقبل الطلبات ويحجز المواعيد. **من أسبوع.**", en: "We build an AI assistant that answers your customers 24/7, on your site or on WhatsApp: it answers from your company info, takes orders and books appointments. **From 1 week.**", services: ["chat", "pkg_starter"] },
+    { id: "data", re: /بيانات|تقارير|تقرير|مستند|فواتير|لوحة|داشبورد|data|report|dashboard|document|invoice|analytics/i,
+      ar: "نحوّل ملفاتك وأرقامك لتقارير ولوحات بيانات واضحة، ونستخرج المعلومات من العقود والفواتير تلقائيًا. **من أسبوع.**", en: "We turn your files and numbers into clear reports and dashboards, and pull key information from contracts and invoices automatically. **From 1 week.**", services: ["data"] },
+    { id: "automation", re: /اتمت|أتمت|تلقائي|روتين|متكرر|automat|workflow|repetitive/i,
+      ar: "الأتمتة تربط أدواتك عشان الأعمال المتكررة تخلص لحالها: البريد، التقارير، البحث الداخلي، وغيرها، ووقتك يروح للأهم. **من أسبوع.**", en: "Automation connects your tools so repetitive work runs by itself: email, reports, internal search and more, so your time goes to what matters. **From 1 week.**", services: ["automation"] },
+    { id: "company", re: /^\s*(شركة|شركه|business|company)|موقع شركة|company website|شركتي|شركتنا|my (business|company)|small business/i,
+      ar: "للشركات أنسب الخيارات: مساعد ذكي لخدمة العملاء، أتمتة الأعمال، وباقة BUSINESS المتكاملة.", en: "For businesses, the best fits are an AI customer assistant, business automation, and the all-in-one BUSINESS package.", services: ["chat", "automation", "pkg_business"] },
+    { id: "store", re: /متجر|تجار|منتجات|بيع|store|shop|ecommerce|e-commerce|sell/i,
+      ar: "للمتاجر نبني متجر إلكتروني، ونضيف له مساعد ذكي يرد على الزبائن ويتابع الطلبات على الواتساب.", en: "For stores we build an online shop and add an AI assistant that answers shoppers and tracks orders on WhatsApp.", services: ["pkg_starter", "chat"] },
+    { id: "restaurant", re: /مطعم|كافيه|مقهى|restaurant|cafe|café/i,
+      ar: "للمطاعم والكافيهات: طلبات وحجوزات على الواتساب، مساعد للمنيو، وتحليل تقييمات الزبائن، ضمن باقة STARTER.", en: "For restaurants and cafés: orders and reservations on WhatsApp, a menu assistant and review analysis, in the STARTER package.", services: ["pkg_starter"] },
+    { id: "clinic", re: /عياد|طبي|مستشف|مركز صحي|clinic|medical|hospital|dental/i,
+      ar: "للعيادات عندنا باقة **CLINIC**: حجز عبر الواتساب، تذكير بالمواعيد، شات بوت للأسئلة الشائعة، وتلخيص الملفات. (نبني البرمجيات فقط، بدون استشارات طبية.)", en: "For clinics we have the **CLINIC** package: WhatsApp booking, reminders, an FAQ chatbot and file summaries. (We build the software only, no medical advice.)", services: ["pkg_clinic"] },
+    { id: "edu", re: /مدرس|جامع|تعليم|طلاب|معهد|تدريب|school|universit|education|student|training|academy/i,
+      ar: "للمدارس والجامعات ومراكز التدريب: مساعد ذكي للقبول والتسجيل، مواقع وصفحات للفعاليات، وتوليد اختبارات للمعلمين.", en: "For schools, universities and training centres: an AI assistant for admissions and registration, websites and event pages, and quiz generation for teachers.", services: ["chat", "event", "creative"] },
+    { id: "individual", re: /^\s*(فرد|أنا فرد|انا فرد)|^\s*(individual|personal|myself)\b/i,
+      ar: "للأفراد أنسب الخيارات:", en: "Best options for individuals:", services: ["portfolio", "cv", "event"] },
+    { id: "time", re: /كم ياخذ|كم يأخذ|كم تاخذ|مدة|المدة|متى يجهز|متى يخلص|وقت التنفيذ|how long|timeline|delivery time|when ready/i,
+      ar: "المدة حسب الخدمة:\n- سيرة ذاتية: 2–3 أيام\n- موقع مناسبة: 3–5 أيام\n- موقع معرض أعمال: 5–7 أيام\n- محتوى وإعلانات: 1–3 أيام\n- أنظمة الذكاء الاصطناعي والأتمتة: من أسبوع\nونرسل لك أول تصميم غالبًا خلال 48 ساعة.", en: "Timing depends on the service:\n- Smart CV: 2–3 days\n- Event site: 3–5 days\n- Portfolio site: 5–7 days\n- Content and ads: 1–3 days\n- AI systems and automation: from 1 week\nYou usually see a first design within 48 hours." },
+    { id: "website", re: /موقع|ويب|صفحة|website|web site|landing|webpage|site/i,
+      ar: "أكيد نسوي لك موقع! وش نوع الموقع اللي تحتاجه؟", en: "Sure, we'll build your website! What kind of site do you need?",
+      opts: { ar: ["موقع شخصي", "متجر إلكتروني", "موقع شركة", "موقع مناسبة"], en: ["Personal site", "Online store", "Company website", "Event site"] } },
+    { id: "app", re: /تطبيق|ابلكيشن|app\b|application|mobile/i,
+      ar: "نبني تطبيقات وأنظمة حسب فكرتك، مثل تطبيقات الحجز ولوحات البيانات. اكتب لنا فكرتك باختصار وأرسلها للفريق:", en: "We build apps and systems around your idea, like booking apps and dashboards. Describe your idea briefly and send it to the team:",
+      wa: ["lead", "السلام عليكم، عندي فكرة تطبيق: ", "Hello, I have an app idea: "] },
+    { id: "idea", re: /فكرة|فكره|مشروع|idea|project|startup/i,
+      ar: "حلو! أي فكرة نقدر نبنيها 💡 اكتب فكرتك باختصار، ونرسلها للفريق عشان يقترح عليك الحل والمدة والسعر:", en: "Love it! We can build any idea 💡 Describe it briefly and we'll pass it to the team for a solution, timeline and price:",
+      wa: ["lead", "السلام عليكم، عندي فكرة: ", "Hello, I have an idea: "] },
+    { id: "help", re: /ساعد|اختار|أختار|انسب|أنسب|وش يناسبني|help me|choose|which (one|service)|recommend|not sure/i,
+      ar: "أكيد، خلني أساعدك. أنت فرد، أو شركة/متجر، أو جهة تعليمية؟", en: "Sure, let me help. Are you an individual, a business/store, or a school/university?",
+      opts: { ar: ["فرد", "شركة أو متجر", "مدرسة أو جامعة"], en: ["Individual", "Business or store", "School or university"] } },
+    { id: "process", re: /كيف تشتغلون|طريقة العمل|الخطوات|كيف نبدأ|كيف ابدأ|كيف أبدأ|process|how do(es)? (it|you) work|how to start|steps/i,
+      ar: "نشتغل بأربع خطوات بسيطة:\n- أخبرنا عنك (محادثة 10 دقائق على الواتساب)\n- تشوف أول تصميم خلال 48 ساعة غالبًا\n- تعديلين مجانيين لين يعجبك\n- نطلق الموقع ونعلمك كيف تعدّل عليه", en: "We work in four simple steps:\n- Tell us about you (a 10-minute WhatsApp chat)\n- See your first design, usually within 48 hours\n- Two free revisions until you love it\n- We launch and show you how to update it", chips: ["quote", "book"] },
+    { id: "domain", re: /دومين|نطاق|domain/i,
+      ar: "الدومين هو عنوان موقعك على الإنترنت، مثل **lina.design**. نساعدك تختاره وتسجله، ويكون دائمًا باسمك.", en: "A domain is your website's address, like **lina.design**. We help you choose and register it, and it's always in your name." },
+    { id: "lang", re: /عربي|انجليزي|إنجليزي|لغة|لغات|english|arabic|language|rtl/i,
+      ar: "أكيد، كل مواقعنا وأنظمتنا تقدر تكون بالعربي والإنجليزي، مع عربي كامل من اليمين لليسار وزر لتغيير اللغة.", en: "Yes, everything we build can be in Arabic and English, with full right-to-left Arabic and a language switch." },
+    { id: "edit", re: /اعدل|أعدل|تعديل|تعديلات|revision|edit|change later|update it/i,
+      ar: "تحصل على **تعديلين مجانيين** على التصميم، وبعد الإطلاق نعلمك كيف تعدّل النصوص والصور بنفسك، أو تختار باقة دعم شهرية ونتولى عنك.", en: "You get **two free design revisions**, and after launch we show you how to edit text and photos yourself, or you can choose a monthly support plan." },
+    { id: "own", re: /ملك|ملكية|own|ownership|belongs/i,
+      ar: "الموقع والدومين يصيرون **ملكك بالكامل** بعد سداد قيمة المشروع.", en: "The website and domain are **fully yours** once the project is paid." },
+    { id: "pay", re: /دفع|ادفع|أدفع|تحويل|payment|pay\b|installment|تقسيط/i,
+      ar: "طريقة الدفع ومراحلها نتفق عليها معك في عرض السعر المكتوب قبل البدء.", en: "Payment method and stages are agreed with you in the written quote before we start.", chips: ["quote"] },
+    { id: "where", re: /وين مكانكم|وين انتم|مكانكم|موقعكم|دولة|بلد|where are you|location|country|based/i,
+      ar: "نخدم عملاءنا في كل مكان أونلاين، والتواصل الأسرع معنا عبر الواتساب.", en: "We work with clients everywhere, online. The fastest way to reach us is WhatsApp." },
+    { id: "contact", re: /تواصل|رقمكم|رقم|ايميل|إيميل|بريد|contact|phone|number|email|reach you/i,
+      ar: "تقدر تتواصل معنا مباشرة على الواتساب **+966 56 412 4426**، والفريق يرد عليك بسرعة.", en: "You can reach us directly on WhatsApp at **+966 56 412 4426**, and the team replies quickly.",
+      wa: ["question", "السلام عليكم، ", "Hello, "] },
+    { id: "ai", re: /ذكاء اصطناعي|الذكاء|ai\b|artificial intelligence|gpt|chatgpt/i,
+      ar: "الذكاء الاصطناعي يقدر يوفر عليك وقت كبير: يرد على عملائك 24 ساعة، يحجز المواعيد، يحلل بياناتك، ويخلص المهام المتكررة لحاله.", en: "AI can save you a lot of time: it answers customers 24/7, books appointments, analyses your data, and handles repetitive tasks on its own.", services: ["chat", "data", "automation"] },
+    { id: "greet", re: /^\s*(hi+|hello|hey|hola|yo|salam|good (morning|evening|afternoon))\b|^\s*(السلام|سلام|مرحب|هلا|هلو|اهلا|أهلا|حياك|صباح|مساء|هاي)/i,
+      ar: "هلا والله وحياك! 👋\nأنا مساعد **سُريا**. وش تحب نسوي اليوم؟", en: "Hi there, welcome! 👋\nI'm the **SURAYAI** assistant. How can I help you today?", chips: true },
+    { id: "how", re: /كيف حالك|كيفك|شلونك|how are you|how r u/i,
+      ar: "بخير والحمد لله، شكرًا على سؤالك! 😊 كيف أقدر أساعدك؟", en: "I'm doing great, thanks for asking! 😊 How can I help?", chips: true }
+  ];
+
+  var STARTER_KEYS = ["services", "help", "quote", "book"];
+  var CHIP_TEXT = {
+    services: { ar: "وش خدماتكم؟", en: "What do you offer?" },
+    help: { ar: "ساعدني أختار الحل", en: "Help me choose" },
+    quote: { ar: "أبغى عرض سعر", en: "I want a quote" },
+    book: { ar: "احجز استشارة", en: "Book a consultation" }
+  };
+
   function offline(text) {
-    var q = text.toLowerCase();
-    var has = function (re) { return re.test(q); };
-    if (has(/سعر|اسعار|أسعار|تكلف|كم |price|cost|quote|عرض/)) return [{ k: "bot", text: AR ? "الأسعار تعتمد على حجم مشروعك، ونرسل لك عرضًا واضحًا خلال وقت قصير. أرسل لنا تفاصيلك على واتساب:" : "Prices depend on your project, and we send a clear quote quickly. Send us your details on WhatsApp:" }, wa("quote", AR ? "السلام عليكم، أبغى عرض سعر لـ: " : "Hello, I'd like a quote for: ")];
-    if (has(/حجز|احجز|استشار|موعد|book|consult|meeting|call/)) return [{ k: "bot", text: AR ? "أكيد! نحجز لك استشارة مجانية قصيرة مع الفريق. اكتب اسمك والوقت المناسب لك في رسالة الواتساب:" : "Sure! Let's book a short free consultation with the team. Add your name and a good time in the WhatsApp message:" }, wa("booking", AR ? "السلام عليكم، أبغى أحجز استشارة. اسمي: … والوقت المناسب: …" : "Hello, I'd like to book a consultation. My name: … Preferred time: …")];
-    if (has(/دومين|نطاق|domain/)) return [{ k: "bot", text: AR ? "الدومين هو عنوان موقعك على الإنترنت، مثل **lina.design**. نساعدك تختاره وتسجله، ويكون دائمًا باسمك." : "A domain is your website's address, like **lina.design**. We help you choose and register it, and it's always in your name." }];
-    if (has(/متجر|store|shop|ecommerce|e-commerce|مطعم|restaurant/)) return [{ k: "bot", text: AR ? "للمتاجر والمطاعم عندنا باقة جاهزة، ونقدر نضيف لها شات بوت على الواتساب:" : "For shops and restaurants we have a ready package, and we can add a WhatsApp chatbot:" }, { k: "services", services: ["pkg_starter", "chat"] }];
-    if (has(/عياد|clinic|طبيب|doctor/)) return [{ k: "bot", text: AR ? "للعيادات عندنا باقة CLINIC: حجز عبر الواتساب، تذكير بالمواعيد، وشات بوت للأسئلة الشائعة." : "For clinics we have the CLINIC package: WhatsApp booking, reminders and an FAQ chatbot." }, { k: "services", services: ["pkg_clinic"] }];
-    if (has(/سيرة|cv|resume/)) return [{ k: "services", services: ["cv"] }];
-    if (has(/زواج|عرس|مناسب|تخرج|دعوة|wedding|event|invit|graduat/)) return [{ k: "services", services: ["event"] }];
-    if (has(/اعلان|إعلان|فيديو|تصميم|محتوى|ad|video|design|content/)) return [{ k: "services", services: ["creative"] }];
-    if (has(/فكرة|تطبيق|idea|app/)) return [{ k: "bot", text: AR ? "حلو! أي فكرة نقدر نبنيها. اكتب لنا فكرتك باختصار وأرسلها للفريق:" : "Love it! We can build any idea. Describe it briefly and send it to the team:" }, wa("lead", AR ? "السلام عليكم، عندي فكرة: " : "Hello, I have an idea: ")];
-    if (has(/ساعد|اختار|أختار|help|choose|which/)) return [{ k: "bot", text: AR ? "أكيد. أنت فرد، أو شركة، أو جهة تعليمية؟" : "Sure. Are you an individual, a business, or a school/university?" }, { k: "chips", options: AR ? ["فرد", "شركة أو متجر", "مدرسة أو جامعة"] : ["Individual", "Business or store", "School or university"] }];
-    if (has(/^فرد|individual/)) return [{ k: "bot", text: AR ? "للأفراد أنسب الخيارات:" : "Best options for individuals:" }, { k: "services", services: ["portfolio", "cv", "event"] }];
-    if (has(/شركة|business|company/)) return [{ k: "bot", text: AR ? "للشركات أنسب الخيارات:" : "Best options for businesses:" }, { k: "services", services: ["chat", "automation", "pkg_business"] }];
-    if (has(/مدرس|جامع|school|universit/)) return [{ k: "bot", text: AR ? "للمدارس والجامعات: مساعد للقبول والتسجيل، مواقع وفعاليات، ومحتوى تسويقي." : "For schools and universities: an admissions assistant, websites and event pages, and marketing content." }, { k: "services", services: ["chat", "event", "creative"] }];
-    if (has(/خدم|وش تسو|services|offer|what do you/)) return [{ k: "bot", text: AR ? "نبني لك أي شي رقمي بالذكاء الاصطناعي. أبرز خدماتنا:" : "We build anything digital with AI. Our main services:" }, { k: "services", services: ["portfolio", "chat", "automation"] }, { k: "chips", options: AR ? ["ساعدني أختار الحل", "أبغى عرض سعر"] : ["Help me choose", "I want a quote"] }];
-    return [{ k: "bot", text: AR ? "سؤال ممتاز! خلني أوصلك بالفريق مباشرة عشان يجاوبك بدقة:" : "Great question! Let me connect you with the team for an exact answer:" }, wa("question", text)];
+    var L = /[؀-ۿ]/.test(text) ? "ar" : (/[a-z]/i.test(text) ? "en" : LANG);
+    var hit = null;
+    for (var i = 0; i < KB.length; i++) { if (KB[i].re.test(text)) { hit = KB[i]; break; } }
+    var out = [];
+    if (!hit) {
+      state.misses = (state.misses || 0) + 1;
+      if (state.misses < 2) {
+        out.push({ k: "bot", text: L === "ar" ? "ما فهمت عليك تمامًا 🙏 تقدر تكتب سؤالك بطريقة ثانية، أو تختار من هنا:" : "I didn't quite get that 🙏 Could you rephrase, or pick one of these:" });
+        out.push({ k: "chips", options: STARTER_KEYS.map(function (k) { return CHIP_TEXT[k][L]; }) });
+      } else {
+        state.misses = 0;
+        out.push({ k: "bot", text: L === "ar" ? "خلني أوصل سؤالك للفريق مباشرة عشان يجاوبك بدقة:" : "Let me pass your question to the team so they can answer exactly:" });
+        out.push(wa("question", (L === "ar" ? "السلام عليكم، عندي استفسار: " : "Hello, I have a question: ") + text));
+      }
+      return out;
+    }
+    state.misses = 0;
+    out.push({ k: "bot", text: hit[L] });
+    if (hit.services) out.push({ k: "services", services: hit.services });
+    if (hit.wa) out.push(wa(hit.wa[0], L === "ar" ? hit.wa[1] : hit.wa[2]));
+    if (hit.opts) out.push({ k: "chips", options: hit.opts[L] });
+    var chips = hit.chips === true ? STARTER_KEYS : hit.chips;
+    if (chips) out.push({ k: "chips", options: chips.map(function (k) { return CHIP_TEXT[k][L]; }) });
+    return out;
   }
 
   /* ---------- send ---------- */
