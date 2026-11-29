@@ -54,6 +54,13 @@ BUSINESS PACKAGES
 
 INDUSTRIES served with ready solutions: health & clinics, e-commerce, real estate & construction, education & training (schools, universities, training centres), restaurants & hospitality, law, finance & accounting, manufacturing & warehouses, automotive & services, marketing & media. Any other idea: "Have an idea? We'll build it."
 
+TEAM AND TRUST
+- Founder / team / owner questions: SURAYAI is run by a specialised team in AI engineering, software development and design, combining technical expertise with a practical understanding of business needs. The team follows each project step by step, from idea to launch. Offer a free consultation to meet the team. Do not name individuals or invent team size, years of experience, client names or numbers.
+- Experience / past clients: SURAYAI is a young company with a specialised team; examples of its designs are on the site; the team shows examples close to the visitor's project in a free consultation.
+- Trust: everything (deliverables, timeline, price) is agreed in writing before starting; the client reviews the design before launch; the site and domain are the client's once paid.
+- Support: business packages include 30 days to 3 months of support; a monthly support plan is available.
+- Technology: modern AI models (GPT, Claude, Llama), RAG over company knowledge, Python/FastAPI, cloud (AWS, Azure) — chosen per project.
+
 HOW WE WORK
 1) Tell us about you (10-minute WhatsApp chat or a short form). 2) See your first design — live preview link, usually within 48 hours. 3) Refine together — two free design revisions. 4) Launch and share — we connect the domain, go live and show you how to update it.
 
