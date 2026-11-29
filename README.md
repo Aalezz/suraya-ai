@@ -1,43 +1,58 @@
-# Surayai — AI studio website
+# Surayai — AI Studio
 
-**Live site:** [surayai.com](https://surayai.com)
+**Website:** [surayai.com](https://surayai.com)
 
-## What is Surayai?
+Surayai is an AI studio that turns ideas into websites, content and intelligent systems, in both Arabic and English. We help businesses, schools and individuals use AI to save time, serve customers faster and look professional online.
 
-Surayai is an AI studio based in Riyadh that turns ideas into websites, content and intelligent systems, in both Arabic and English. We help businesses, schools and individuals use AI to save time, serve customers faster and look professional online.
+## What we do
 
-### What we do
+### AI chat & customer service
+For shops, clinics, restaurants and companies that get many messages.
+- Assistants that answer customers from your approved company knowledge
+- WhatsApp replies, orders and follow-ups around the clock
+- Appointment booking, rescheduling and reminders
+- Lead qualification, pricing answers and meeting booking
+- Personal product recommendations for every shopper
 
-- **AI chat & customer service:** assistants that answer customers from your approved company knowledge, handle WhatsApp replies, orders and bookings around the clock, qualify sales leads and recommend products.
-- **Documents & data:** pulling key information out of contracts, invoices and files, turning numbers into clear reports and dashboards, and reading reviews to show how customers feel.
-- **Automation:** connecting your tools so routine work (emails, HR reports, internal search across policies and files) runs by itself.
-- **Content & creative:** social posts, ad copy and product descriptions in your brand's voice, AI-generated product shots and promo videos, Arabic–English translation, subtitles and meeting transcripts.
-- **Personal websites:** portfolio sites, online CVs and event invitation pages (weddings, graduations, launches), with full right-to-left Arabic support.
+### Documents & data
+For companies drowning in files, invoices and spreadsheets.
+- Pulling key information from contracts, invoices and files
+- Turning your numbers into clear reports and dashboards
+- Reading reviews and messages to show how customers feel
+- A short daily summary of news in your field
 
-### Who it's for
+### Automation
+For teams losing hours to repetitive work.
+- Connecting your tools so routine work runs by itself
+- Sorting, drafting and following up emails for your review
+- Internal search: employees find any policy or file just by asking
+- Attendance, leave and staff reports, prepared automatically
 
-Clinics, online stores, real estate, schools, restaurants, law firms, accounting offices, manufacturing and warehouses, service companies, marketing agencies, and individuals such as freelancers and job seekers.
+### Content & creative
+For businesses, schools and creators who need content that gets noticed.
+- Posts and ads for Instagram, TikTok, Snapchat and X
+- AI-generated ad visuals, product shots and short promo videos
+- Copy and product descriptions in your brand's voice
+- Accurate Arabic–English translation, subtitles and meeting transcripts
 
-### How we work
+### Personal websites
+- **Portfolio sites** for designers, photographers, engineers and freelancers
+- **Online CVs** for job seekers and graduates
+- **Event invitation pages** for weddings, graduations, engagements and launches, with live countdowns and guest RSVPs
 
-We start by studying your business and mapping where AI can save time and money. Then we build the solution and refine it with you. Once the project is paid for, the website and domain belong to you.
+All sites support full right-to-left Arabic with a language switch.
 
----
+## Who we work with
 
-## About this repository
+Clinics · Online stores · Real estate & construction · Schools · Restaurants & hospitality · Law firms · Accounting offices · Manufacturing & warehouses · Service companies · Marketing agencies · Freelancers and individuals
 
-Static website, Arabic (`index.html`, default) and English (`en.html`).
+## How we work
 
-- No build step: open `index.html` or host the folder as-is (GitHub Pages, Netlify, Vercel, any static host).
-- `assets/vue.global.prod.js` — Vue 3.4.38, bundled locally (no CDN needed).
-- `assets/dc-shim.js` — tiny runtime that renders each page's template and state.
-- Fonts load from Google Fonts.
+1. **Understand:** we study your business and map where AI saves time and money.
+2. **Build:** we design and build the solution around your needs.
+3. **Refine:** we adjust it with you until it feels like yours.
+4. **Own it:** once the project is paid, the website and domain are yours.
 
-## Publish on GitHub Pages
-Settings → Pages → Source: "Deploy from a branch" → Branch: `main` / root → Save.
-To use a custom domain (e.g. surayaai.com), add it under Settings → Pages → Custom domain,
-then point the domain's DNS to GitHub Pages.
+## Contact
 
-## Before going live
-- Replace the contact email `info@surayai.com` with your real address (search both HTML files).
-- Review the privacy policy and terms text in the footer.
+Visit [surayai.com](https://surayai.com) to start a project.
