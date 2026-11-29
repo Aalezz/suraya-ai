@@ -153,7 +153,7 @@
     root.insertBefore(panel, fab);
 
     closeBtn.onclick = function () { toggle(false); };
-    resetBtn.onclick = function () { state.history = []; state.items = []; save(); log.innerHTML = ""; greet(); input.focus(); };
+    resetBtn.onclick = function () { state.history = []; state.items = []; state.flow = null; state.misses = 0; save(); log.innerHTML = ""; greet(); input.focus(); };
     form.onsubmit = function (e) { e.preventDefault(); send(input.value); };
     input.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(input.value); } });
     input.addEventListener("input", function () { input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 120) + "px"; });
@@ -236,11 +236,11 @@
     { id: "bye", re: /مع السلامة|باي|bye|see you|goodbye/i,
       ar: "في أمان الله! نتشرف بخدمتك في أي وقت.", en: "Take care! We're here whenever you need us." },
     { id: "price", re: /سعر|اسعار|أسعار|تكلف|بكم|كم يكلف|كم السعر|price|pricing|cost|how much|quote|عرض سعر/i,
-      ar: "الأسعار تعتمد على حجم مشروعك وتفاصيله، عشان كذا نرسل لك عرض سعر واضح ومكتوب قبل البدء.\nاكتب لنا وش تحتاج على واتساب ونرد عليك بسرعة:", en: "Prices depend on your project's size and details, so we send you a clear written quote before starting.\nTell us what you need on WhatsApp and we'll reply quickly:",
-      wa: ["quote", "السلام عليكم، أبغى عرض سعر لـ: ", "Hello, I'd like a quote for: "] },
+      ar: "الأسعار تعتمد على حجم مشروعك وتفاصيله، وعشان كذا نعطيك عرض سعر واضح ومكتوب قبل ما نبدأ.", en: "Prices depend on your project's size and details, so we give you a clear written quote before we start.",
+      flow: "quote" },
     { id: "book", re: /حجز|احجز|أحجز|استشار|موعد|اجتماع|مكالمة|book|consult|meeting|appointment|schedule a call/i,
-      ar: "أكيد! نحجز لك **استشارة مجانية قصيرة** مع الفريق. اكتب اسمك والوقت المناسب لك في الرسالة:", en: "Sure! Let's book a **short free consultation** with the team. Add your name and a good time in the message:",
-      wa: ["booking", "السلام عليكم، أبغى أحجز استشارة.\nاسمي: \nالوقت المناسب: ", "Hello, I'd like to book a consultation.\nMy name: \nPreferred time: "] },
+      ar: "يسعدنا! نحجز لك **استشارة مجانية قصيرة** مع الفريق.", en: "Happy to! Let's book a **short free consultation** with the team.",
+      flow: "booking" },
     { id: "who", re: /مين انتم|من انتم|من أنتم|وش سريا|ما هي سريا|عن الشركة|عنكم|who are you|about you|about surayai|what is surayai|your company/i,
       ar: "**سُريا (SURAYAI)** استوديو ذكاء اصطناعي يحوّل الأفكار إلى مواقع ومحتوى وأنظمة ذكية، بالعربي والإنجليزي، للأفراد والشركات والمدارس والجامعات.\nشعارنا: فكرتك اليوم، منتجك بكرة.", en: "**SURAYAI** is an AI studio that turns ideas into websites, content and intelligent systems, in Arabic and English, for individuals, businesses, schools and universities.\nOur motto: your idea today, your product tomorrow.", chips: true },
     { id: "services", re: /خدم|وش تسو|ايش تسو|إيش تسو|وش تقدم|تقدمون|services|what do you (offer|do)|offer/i,
@@ -278,11 +278,11 @@
       ar: "أكيد نسوي لك موقع! وش نوع الموقع اللي تحتاجه؟", en: "Sure, we'll build your website! What kind of site do you need?",
       opts: { ar: ["موقع شخصي", "متجر إلكتروني", "موقع شركة", "موقع مناسبة"], en: ["Personal site", "Online store", "Company website", "Event site"] } },
     { id: "app", re: /تطبيق|ابلكيشن|app\b|application|mobile/i,
-      ar: "نبني تطبيقات وأنظمة حسب فكرتك، مثل تطبيقات الحجز ولوحات البيانات. اكتب لنا فكرتك باختصار وأرسلها للفريق:", en: "We build apps and systems around your idea, like booking apps and dashboards. Describe your idea briefly and send it to the team:",
-      wa: ["lead", "السلام عليكم، عندي فكرة تطبيق: ", "Hello, I have an app idea: "] },
+      ar: "نبني تطبيقات وأنظمة حسب فكرتك، مثل تطبيقات الحجز ولوحات البيانات.", en: "We build apps and systems around your idea, like booking apps and dashboards.",
+      flow: "lead" },
     { id: "idea", re: /فكرة|فكره|مشروع|idea|project|startup/i,
-      ar: "حلو! أي فكرة نقدر نبنيها 💡 اكتب فكرتك باختصار، ونرسلها للفريق عشان يقترح عليك الحل والمدة والسعر:", en: "Love it! We can build any idea 💡 Describe it briefly and we'll pass it to the team for a solution, timeline and price:",
-      wa: ["lead", "السلام عليكم، عندي فكرة: ", "Hello, I have an idea: "] },
+      ar: "حلو! أي فكرة نقدر نبنيها 💡", en: "Love it! We can build any idea 💡",
+      flow: "lead" },
     { id: "help", re: /ساعد|اختار|أختار|انسب|أنسب|وش يناسبني|help me|choose|which (one|service)|recommend|not sure/i,
       ar: "أكيد، خلني أساعدك. أنت فرد، أو شركة/متجر، أو جهة تعليمية؟", en: "Sure, let me help. Are you an individual, a business/store, or a school/university?",
       opts: { ar: ["فرد", "شركة أو متجر", "مدرسة أو جامعة"], en: ["Individual", "Business or store", "School or university"] } },
@@ -319,10 +319,134 @@
     book: { ar: "احجز استشارة", en: "Book a consultation" }
   };
 
+
+  /* ---------- conversations that collect details, then write the WhatsApp message ---------- */
+  function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+  var DAYS = "(?:الأحد|الاحد|الإثنين|الاثنين|الثلاثاء|الثلاثا|الأربعاء|الاربعاء|الخميس|الجمعة|الجمعه|السبت|بكرة|بكره|بكرا|غدًا|غدا|اليوم|بعد بكرة|بعد بكره|sunday|monday|tuesday|wednesday|thursday|friday|saturday|tomorrow|today)";
+  var TIME_RE = new RegExp("(?:(?:يوم\\s+)?" + DAYS + ")|(?:(?:الساعة|الساعه|ساعة|ساعه|at)\\s*\\d{1,2}(?::\\d{2})?(?:\\s*(?:ص|م|صباحًا|صباحا|مساءً|مساء|العصر|الظهر|بالليل|الليل|am|pm))?)|(?:\\b\\d{1,2}(?::\\d{2})?\\s*(?:ص|م|صباحًا|صباحا|مساءً|مساء|العصر|الظهر|am|pm)\\b)|(?:الصباح|الصبح|الظهر|العصر|المغرب|المساء|بالليل|morning|afternoon|evening|tonight)", "gi");
+  var NAME_RE = /(?:اسمي|إسمي|انا|أنا|معك|معاك|my name is|my name's|i'm|i am|this is|it's)\s+([^\s،,.!؟?\d]+(?:\s+(?!الساعة|الساعه|يوم|بكرة|بكره|و)[^\s،,.!؟?\d]+)?)/i;
+  function findTime(t) { var m = t.match(TIME_RE); return m ? m.map(function (x) { return x.trim(); }).join(" ") : ""; }
+  function findName(t, allowBare) {
+    var m = NAME_RE.exec(t);
+    if (m) return m[1].trim();
+    if (!allowBare) return "";
+    var clean = t.replace(TIME_RE, "").replace(/[^؀-ۿa-zA-Z\s]/g, " ").replace(/\s+/g, " ").trim();
+    var words = clean.split(" ").filter(Boolean);
+    return words.length && words.length <= 3 && !/[\d]/.test(t) ? words.join(" ") : "";
+  }
+
+  var FT = {
+    ar: {
+      bookName: ["وش اسمك الكريم؟", "عشان أرتب لك الموعد، وش اسمك؟"],
+      bookTime: "تشرفنا يا {n} 🌟 أي يوم ووقت يناسبك؟",
+      bookDone: "تمام يا {n}! جهزت لك طلب الحجز لموعد {w}. اضغط الزر وتوصل رسالتك للفريق، وبيأكدون معك الموعد 👍",
+      bookMsg: "السلام عليكم، معك {n}. حاب أحجز استشارة مع الفريق، والوقت المناسب لي: {w}. شكرًا لكم!",
+      quoteNeed: "وش الخدمة أو المشروع اللي تبغى له عرض سعر؟ (مثلًا: موقع لمتجري، شات بوت واتساب…)",
+      quoteName: ["واضح 👌 وش اسمك عشان أكتب الطلب باسمك؟", "تمام! وش اسمك الكريم؟"],
+      quoteDone: "جاهز يا {n}! كتبت لك الطلب، أرسله للفريق ويرجعون لك بعرض سعر واضح.",
+      quoteMsg: "السلام عليكم، معك {n}. أبغى عرض سعر لـ: {x}.",
+      leadIdea: "احكي لي عن فكرتك باختصار، وش تبغى تبني؟",
+      leadName: ["فكرة حلوة! 👏 وش اسمك؟", "جميل جدًا! وش اسمك الكريم؟"],
+      leadDone: "تمام يا {n}، لخصت فكرتك في رسالة للفريق. أرسلها ويتواصلون معك بالحل والمدة والسعر.",
+      leadMsg: "السلام عليكم، معك {n}. عندي فكرة: {x}. أبغى أعرف كيف تقدرون تساعدوني.",
+      noName: "ما التقطت اسمك 😅 اكتب اسمك فقط، مثلًا: محمد",
+      noTime: "أي يوم أو وقت يناسبك؟ مثلًا: الأحد الساعة 4 العصر",
+      cancel: "ولا يهمك، ألغيت الطلب. كيف أقدر أساعدك؟", at: "", day: ""
+    },
+    en: {
+      bookName: ["What's your name?", "So I can set it up, what's your name?"],
+      bookTime: "Nice to meet you, {n}! 🌟 What day and time suit you?",
+      bookDone: "All set, {n}! I've prepared your booking request for {w}. Tap the button to send it to the team, and they'll confirm with you 👍",
+      bookMsg: "Hello, this is {n}. I'd like to book a consultation with the team. A good time for me: {w}. Thank you!",
+      quoteNeed: "What service or project would you like a quote for? (e.g. a website for my store, a WhatsApp chatbot…)",
+      quoteName: ["Got it 👌 What's your name so I can put it on the request?", "Great! What's your name?"],
+      quoteDone: "Ready, {n}! I've written your request. Send it to the team and they'll get back to you with a clear quote.",
+      quoteMsg: "Hello, this is {n}. I'd like a quote for: {x}.",
+      leadIdea: "Tell me about your idea in a few words. What would you like to build?",
+      leadName: ["Great idea! 👏 What's your name?", "Love it! What's your name?"],
+      leadDone: "Thanks, {n}! I've summed up your idea in a message to the team. Send it and they'll come back with a solution, timeline and price.",
+      leadMsg: "Hello, this is {n}. I have an idea: {x}. I'd like to know how you can help.",
+      noName: "I didn't catch your name 😅 Just type your name, e.g. Sarah",
+      noTime: "What day or time works for you? e.g. Sunday at 4 pm",
+      cancel: "No problem, I've cancelled that. How can I help?"
+    }
+  };
+  function fill(t, f) { return t.replace("{n}", f.name || "").replace("{w}", f.when || "").replace("{x}", f.x || "").replace(/\s+([.،!])/g, "$1").replace(/\s{2,}/g, " "); }
+  var GENERIC = /^\s*(أبغى|ابغى|أبي|ابي|أريد|اريد)?\s*(عرض سعر|احجز استشارة|أحجز|احجز|حجز|استشارة|i want a quote|book a consultation|quote|book)\s*[.!؟?]*\s*$/i;
+
+  function cleanNeed(t) {
+    return t.replace(/^\s*(السلام عليكم|مرحبا|هلا)[،,\s]*/i, "")
+      .replace(/(كم|بكم|ايش|إيش|وش)\s+(سعر|اسعار|أسعار|تكلفة|يكلف|يكلفني)\s*(ال)?/g, "")
+      .replace(/(أبغى|ابغى|أبي|ابي|أريد|اريد)\s+(عرض\s+سعر\s*(لـ|ل|على)?)/g, "")
+      .replace(/how much (is|does|for|would)?\s*(it cost (to build|for)?)?\s*(a|an)?/i, "")
+      .replace(/(i want|i'd like|i need)\s+a quote (for)?/i, "")
+      .replace(/[؟?!.\s]+$/g, "").trim() || t.trim();
+  }
+
+  function startFlow(type, text, L, intro) {
+    var f = { type: type, L: L, name: findName(text, false), when: findTime(text), x: "" };
+    if (type === "quote" && !GENERIC.test(text) && text.length > 14) f.x = cleanNeed(text);
+    if ((type === "lead") && !/^\s*(عندي فكرة|فكرة|idea|i have an idea)\s*[.!؟?]*$/i.test(text) && text.length > 18) f.x = text;
+    state.flow = f;
+    var out = [];
+    if (intro) out.push({ k: "bot", text: intro });
+    return out.concat(nextStep(f, true));
+  }
+
+  function nextStep(f, first) {
+    var t = FT[f.L], out = [];
+    if (f.type === "booking") {
+      if (!f.name) { out.push({ k: "bot", text: pick(t.bookName) }); f.step = "name"; }
+      else if (!f.when) { out.push({ k: "bot", text: fill(t.bookTime, f) }); f.step = "time"; }
+      else return finish(f);
+    } else if (f.type === "quote") {
+      if (!f.x) { out.push({ k: "bot", text: t.quoteNeed }); f.step = "x"; }
+      else if (!f.name) { out.push({ k: "bot", text: pick(t.quoteName) }); f.step = "name"; }
+      else return finish(f);
+    } else {
+      if (!f.x) { out.push({ k: "bot", text: t.leadIdea }); f.step = "x"; }
+      else if (!f.name) { out.push({ k: "bot", text: pick(t.leadName) }); f.step = "name"; }
+      else return finish(f);
+    }
+    state.flow = f;
+    return out;
+  }
+
+  function finish(f) {
+    var t = FT[f.L];
+    state.flow = null;
+    var key = f.type === "booking" ? "book" : f.type;
+    var w = (f.when || "").trim();
+    var g = { name: f.name, when: w, x: f.x };
+    return [{ k: "bot", text: fill(t[key + "Done"], g) }, wa(f.type === "booking" ? "booking" : f.type === "quote" ? "quote" : "lead", fill(t[key + "Msg"], g))];
+  }
+
+  function handleFlow(text) {
+    var f = state.flow, t = FT[f.L];
+    if (/^\s*(الغاء|إلغاء|الغي|ألغي|cancel|stop|never ?mind)\s*$/i.test(text)) { state.flow = null; return [{ k: "bot", text: t.cancel }]; }
+    if (f.step === "x") { f.x = cleanNeed(text).slice(0, 300); if (!f.name) f.name = findName(text, false); if (!f.when) f.when = findTime(text); return nextStep(f); }
+    if (f.step === "name") {
+      var n = findName(text, true);
+      if (!n) { if (!f.tries) { f.tries = 1; return [{ k: "bot", text: t.noName }]; } n = text.slice(0, 40); }
+      f.name = n; f.tries = 0; if (!f.when) f.when = findTime(text); return nextStep(f);
+    }
+    if (f.step === "time") {
+      var w = findTime(text) || (text.length <= 40 ? text.trim() : "");
+      if (!w) return [{ k: "bot", text: t.noTime }];
+      f.when = w; return nextStep(f);
+    }
+    state.flow = null; return null;
+  }
+
   function offline(text) {
     var L = /[؀-ۿ]/.test(text) ? "ar" : (/[a-z]/i.test(text) ? "en" : LANG);
     var hit = null;
     for (var i = 0; i < KB.length; i++) { if (KB[i].re.test(text)) { hit = KB[i]; break; } }
+    if (state.flow) {
+      var other = hit && hit.flow !== state.flow.type && ["services", "help", "who", "price", "book", "contact", "thanks", "bye", "time", "process"].indexOf(hit.id) > -1;
+      if (other && state.flow.step !== "x") state.flow = null;
+      else { var r = handleFlow(text); if (r) return r; }
+    }
     var out = [];
     if (!hit) {
       state.misses = (state.misses || 0) + 1;
@@ -337,6 +461,7 @@
       return out;
     }
     state.misses = 0;
+    if (hit.flow) return startFlow(hit.flow, text, L, hit[L]);
     out.push({ k: "bot", text: hit[L] });
     if (hit.services) out.push({ k: "services", services: hit.services });
     if (hit.wa) out.push(wa(hit.wa[0], L === "ar" ? hit.wa[1] : hit.wa[2]));
@@ -364,7 +489,7 @@
       input.focus();
     };
 
-    if (!ENDPOINT) { setTimeout(function () { var it = offline(text); done(it, summarize(it)); }, 550); return; }
+    if (!ENDPOINT) { var it0 = offline(text); var len = it0.reduce(function (a, x) { return a + (x.text ? x.text.length : 40); }, 0); setTimeout(function () { done(it0, summarize(it0)); }, Math.min(1600, 500 + len * 6)); return; }
 
     var ctrl = window.AbortController ? new AbortController() : null;
     var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 25000);
