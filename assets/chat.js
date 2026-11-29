@@ -177,7 +177,12 @@
 
   function scroll() { if (log) requestAnimationFrame(function () { log.scrollTop = log.scrollHeight; }); }
 
-  function push(item) { state.items.push(item); if (state.items.length > 80) state.items = state.items.slice(-80); save(); render(item, true); }
+  function push(item) {
+    if (item.k === "chips") {
+      state.items = state.items.filter(function (x) { return x.k !== "chips"; });
+      if (log) Array.prototype.forEach.call(log.querySelectorAll(".sx-chips"), function (n) { n.remove(); });
+    }
+    state.items.push(item); if (state.items.length > 80) state.items = state.items.slice(-80); save(); render(item, true); }
 
   function render(it, animate) {
     if (!log) return;
@@ -235,6 +240,23 @@
       ar: "العفو، هذا واجبنا! إذا احتجت أي شي أنا موجود.", en: "You're welcome! I'm here if you need anything else." },
     { id: "bye", re: /مع السلامة|باي|bye|see you|goodbye/i,
       ar: "في أمان الله! نتشرف بخدمتك في أي وقت.", en: "Take care! We're here whenever you need us." },
+    { id: "human", re: /موظف|شخص حقيقي|إنسان|انسان|أكلم أحد|اكلم احد|أكلم الفريق|اكلم الفريق|human|real person|talk to (someone|a person|the team)|agent/i,
+      ar: "أكيد! تقدر تكلم الفريق مباشرة على الواتساب، ويردون عليك بأقرب وقت:", en: "Of course! You can talk to the team directly on WhatsApp, and they'll reply as soon as possible:",
+      wa: ["question", "السلام عليكم، حاب أتكلم مع الفريق بخصوص: ", "Hello, I'd like to talk to the team about: "] },
+    { id: "founder", re: /م[ؤو]+س+(?![سمهة])|مين وراء|من وراء|صاحب الشرك|مالك الشرك|مين صاحب|من صاحب|مين يشتغل|من يشتغل|مين الفريق|فريق ?العمل|فريقكم|الفريق|founder|owner|who (is behind|runs|owns|founded|started|works)|your team|the team|ceo/i,
+      ar: "خلف **سُريا** فريق عمل متخصص في هندسة الذكاء الاصطناعي وتطوير البرمجيات والتصميم، يجمع بين الخبرة التقنية وفهم احتياجات الأعمال الفعلية.\nكل مشروع يتابعه الفريق معك خطوة بخطوة، من الفكرة إلى الإطلاق. وإذا حاب تتعرف على الفريق أكثر، نرتب لك استشارة مجانية تتكلم فيها معهم مباشرة.", en: "**SURAYAI** is run by a specialised team in AI engineering, software development and design, combining technical expertise with a practical understanding of business needs.\nThe team follows every project with you step by step, from idea to launch. If you'd like to meet the team, we can set up a free consultation with them.",
+      chips: ["book", "services"] },
+    { id: "experience", re: /خبر|عملاء|عملائكم|اعمال سابق|أعمال سابق|مشاريع سابق|شغلكم السابق|نماذج من شغل|سابقة أعمال|past work|previous (work|projects)|clients|experience|case stud/i,
+      ar: "سُريا شركة ناشئة بفريق متخصص، وتقدر تشوف في موقعنا نماذج من تصاميمنا وأنظمتنا. وفي الاستشارة المجانية يعرض لك الفريق أمثلة قريبة من مشروعك ويشرح لك كيف بننفذه.", en: "SURAYAI is a young company with a specialised team. You can see examples of our designs and systems on this site, and in a free consultation the team will show you examples close to your project and explain how we'd build it.",
+      chips: ["book"] },
+    { id: "trust", re: /ضمان|ضمانات|اثق|أثق|ثقة|موثوق|نصب|guarantee|trust|reliable|legit/i,
+      ar: "نتفق معك على كل شي **مكتوب قبل البدء**: المخرجات والمدة والسعر. تشوف التصميم وتعدّل عليه قبل الإطلاق، والموقع والدومين يصيرون ملكك بعد السداد.", en: "We agree everything **in writing before we start**: deliverables, timeline and price. You review and revise the design before launch, and the site and domain are yours once paid." },
+    { id: "support", re: /دعم|صيانة|بعد الإطلاق|بعد التسليم|support|maintenance|after launch/i,
+      ar: "نعم، ندعمك بعد الإطلاق. باقات الأعمال تشمل دعم من 30 يوم إلى 3 أشهر، ومتاح باقة دعم شهرية نتولى فيها التحديثات عنك.", en: "Yes, we support you after launch. Business packages include 30 days to 3 months of support, and a monthly support plan is available where we handle updates for you." },
+    { id: "tech", re: /تقنيات|تقنية تستخدم|وش تستخدمون|ايش تستخدمون|لغة برمجة|لغات برمجة|برمجة|technolog|tech stack|stack|framework|which (tools|ai)/i,
+      ar: "نستخدم تقنيات حديثة ونختار الأنسب لكل مشروع، مثل نماذج الذكاء الاصطناعي (GPT وClaude وLlama)، وتقنية RAG للبحث في معلومات شركتك، وPython/FastAPI، وخدمات سحابية مثل AWS وAzure.", en: "We use modern technology and pick what fits each project: AI models (GPT, Claude, Llama), RAG to search your company knowledge, Python/FastAPI, and cloud services like AWS and Azure." },
+    { id: "hours", re: /متى تردون|وقت الرد|اوقات الدوام|أوقات الدوام|دوامكم|الدوام|working hours|response time|when (do|will) you reply|open hours/i,
+      ar: "نرد على رسائل الواتساب بأقرب وقت، وأنا موجود هنا على مدار الساعة للإجابة على أسئلتك.", en: "We reply to WhatsApp messages as soon as possible, and I'm here around the clock to answer your questions." },
     { id: "price", re: /سعر|اسعار|أسعار|تكلف|بكم|كم يكلف|كم السعر|price|pricing|cost|how much|quote|عرض سعر/i,
       ar: "الأسعار تعتمد على حجم مشروعك وتفاصيله، وعشان كذا نعطيك عرض سعر واضح ومكتوب قبل ما نبدأ.", en: "Prices depend on your project's size and details, so we give you a clear written quote before we start.",
       flow: "quote" },
@@ -440,8 +462,9 @@
 
   function offline(text) {
     var L = /[؀-ۿ]/.test(text) ? "ar" : (/[a-z]/i.test(text) ? "en" : LANG);
+    var norm = text.replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/ـ/g, "").replace(/([\u0600-\u06FFa-z])\1{2,}/gi, "$1");
     var hit = null;
-    for (var i = 0; i < KB.length; i++) { if (KB[i].re.test(text)) { hit = KB[i]; break; } }
+    for (var i = 0; i < KB.length; i++) { if (KB[i].re.test(text) || KB[i].re.test(norm)) { hit = KB[i]; break; } }
     if (state.flow) {
       var other = hit && hit.flow !== state.flow.type && ["services", "help", "who", "price", "book", "contact", "thanks", "bye", "time", "process"].indexOf(hit.id) > -1;
       if (other && state.flow.step !== "x") state.flow = null;
