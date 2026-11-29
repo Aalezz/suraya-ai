@@ -1,4 +1,4 @@
-# Suraya — AI studio website
+# Surayai — AI studio website
 
 Static website, Arabic (`index.html`, default) and English (`en.html`).
 
@@ -13,5 +13,5 @@ To use a custom domain (e.g. surayaai.com), add it under Settings → Pages → 
 then point the domain's DNS to GitHub Pages.
 
 ## Before going live
-- Replace the contact email `info@suraya.ai` with your real address (search both HTML files).
+- Replace the contact email `info@surayai.com` with your real address (search both HTML files).
 - Review the privacy policy and terms text in the footer.
