@@ -295,7 +295,7 @@
     { id: "individual", re: /^\s*(فرد|أنا فرد|انا فرد)|^\s*(individual|personal|myself)\b/i,
       ar: "للأفراد أنسب الخيارات:", en: "Best options for individuals:", services: ["portfolio", "cv", "event"] },
     { id: "time", re: /كم ياخذ|كم يأخذ|كم تاخذ|مدة|المدة|متى يجهز|متى يخلص|وقت التنفيذ|how long|timeline|delivery time|when ready/i,
-      ar: "المدة حسب الخدمة:\n- سيرة ذاتية: 2–3 أيام\n- موقع مناسبة: 3–5 أيام\n- موقع معرض أعمال: 5–7 أيام\n- محتوى وإعلانات: 1–3 أيام\n- أنظمة الذكاء الاصطناعي والأتمتة: من أسبوع\nونرسل لك أول تصميم غالبًا خلال 48 ساعة.", en: "Timing depends on the service:\n- Smart CV: 2–3 days\n- Event site: 3–5 days\n- Portfolio site: 5–7 days\n- Content and ads: 1–3 days\n- AI systems and automation: from 1 week\nYou usually see a first design within 48 hours." },
+      ar: "المدة حسب الخدمة:\n- سيرة ذاتية: 2–3 أيام\n- موقع مناسبة: 3–5 أيام\n- موقع معرض أعمال: 5–7 أيام\n- متجر إلكتروني: من أسبوع\n- محتوى وإعلانات: 1–3 أيام\n- أنظمة الذكاء الاصطناعي والأتمتة: من أسبوع\nونرسل لك أول تصميم غالبًا خلال 48 ساعة.", en: "Timing depends on the service:\n- Smart CV: 2–3 days\n- Event site: 3–5 days\n- Portfolio site: 5–7 days\n- Online store: from 1 week\n- Content and ads: 1–3 days\n- AI systems and automation: from 1 week\nYou usually see a first design within 48 hours." },
     { id: "website", re: /موقع|ويب|صفحة|website|web site|landing|webpage|site/i,
       ar: "أكيد نسوي لك موقع! وش نوع الموقع اللي تحتاجه؟", en: "Sure, we'll build your website! What kind of site do you need?",
       opts: { ar: ["موقع شخصي", "متجر إلكتروني", "موقع شركة", "موقع مناسبة"], en: ["Personal site", "Online store", "Company website", "Event site"] } },
@@ -487,8 +487,9 @@
     var hit = null;
     for (var i = 0; i < KB.length; i++) { if (KB[i].re.test(text) || KB[i].re.test(norm)) { hit = KB[i]; break; } }
     if (state.flow) {
-      var other = hit && hit.flow !== state.flow.type && ["services", "help", "who", "price", "book", "contact", "thanks", "bye", "time", "process"].indexOf(hit.id) > -1;
-      if (other && state.flow.step !== "x") state.flow = null;
+      var isQ = /[؟?]/.test(text) || /^\s*(كم |متى |وش |ايش |إيش |كيف |هل |ليش |وين |لماذا |what |how |when |where |why |which |can |do you|does )/i.test(text);
+      var other = hit && hit.flow !== state.flow.type && state.flow.step !== "x" && (isQ || ["services", "help", "who", "price", "book", "contact", "thanks", "bye", "time", "process"].indexOf(hit.id) > -1);
+      if (other) state.flow = null;
       else { var r = handleFlow(text); if (r) return r; }
     }
     var out = [];
